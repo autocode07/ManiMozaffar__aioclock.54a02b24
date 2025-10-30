@@ -439,10 +439,6 @@ class At(LoopController[Literal[Triggers.AT]]):
         return self
 
     def _shift_to_declared_weekday(self, target_time: datetime, tz_aware_now: datetime):
-        if self.at == "every day":
-            if tz_aware_now > target_time:  # if the time is already passed, then shift to next day
-                target_time += timedelta(days=1)
-            return target_time
 
         target_weekday: int = WEEKDAY_MAPPER[self.at]
         if tz_aware_now > target_time:  # if the time is already passed, then shift to next week
