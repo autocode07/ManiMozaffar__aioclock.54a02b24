@@ -451,13 +451,6 @@ class At(LoopController[Literal[Triggers.AT]]):
         days_ahead = abs(target_weekday - tz_aware_now.weekday())
         return target_time + timedelta(days_ahead)
 
-    def _get_next_ts(self, now: datetime) -> float:
-        target_time = deepcopy(now).replace(
-            hour=self.hour, minute=self.minute, second=self.second, microsecond=0
-        )
-        target_time = self._shift_to_declared_weekday(target_time, now)
-        return (target_time - now).total_seconds()
-
     async def get_waiting_time_till_next_trigger(self, now: Union[datetime, None] = None):
         if now is None:
             now = datetime.now(tz=zoneinfo.ZoneInfo(self.tz))
