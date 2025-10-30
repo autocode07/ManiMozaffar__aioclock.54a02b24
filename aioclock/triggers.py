@@ -378,7 +378,7 @@ class Every(LoopController[Literal[Triggers.EVERY]]):
 WEEK_TO_SECOND = 604800
 
 
-class At(LoopController[Literal[Triggers.AT]]):
+class At():
     """A trigger that is triggered at a specific time.
 
     Example:
