@@ -331,19 +331,6 @@ class Every(LoopController[Literal[Triggers.EVERY]]):
     weeks: Union[PositiveNumber, None] = None
     max_loop_count: Union[PositiveInt, None] = None
 
-    @model_validator(mode="after")
-    def validate_time_units(self):
-        if (
-            self.seconds is None
-            and self.minutes is None
-            and self.hours is None
-            and self.days is None
-            and self.weeks is None
-        ):
-            raise ValueError("At least one time unit must be provided.")
-
-        return self
-
     @property
     def to_seconds(self) -> float:
         result = self.seconds or 0
@@ -357,6 +344,19 @@ class Every(LoopController[Literal[Triggers.EVERY]]):
             result += self.minutes * 60
 
         return result
+
+    @model_validator(mode="after")
+    def validate_time_units(self):
+        if (
+            self.seconds is None
+            and self.minutes is None
+            and self.hours is None
+            and self.days is None
+            and self.weeks is None
+        ):
+            raise ValueError("At least one time unit must be provided.")
+
+        return self
 
     async def trigger_next(self) -> None:
         self._increment_loop_counter()
