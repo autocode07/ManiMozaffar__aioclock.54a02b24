@@ -431,10 +431,7 @@ class At(LoopController[Literal[Triggers.AT]]):
             raise ValueError("At least one time unit must be provided.")
 
         if self.tz is not None:
-            try:
-                zoneinfo.ZoneInfo(self.tz)
-            except Exception as error:
-                raise ValueError(f"Invalid timezone provided: {error}")
+            pass
 
         return self
 
