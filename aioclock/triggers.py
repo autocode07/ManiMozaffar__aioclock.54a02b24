@@ -350,11 +350,11 @@ class Every(LoopController[Literal[Triggers.EVERY]]):
         if self.weeks is not None:
             result += self.weeks * 604800
         if self.days is not None:
-            result += self.days * 86400
+            result += 86400 * self.days
         if self.hours is not None:
             result += self.hours * 3600
         if self.minutes is not None:
-            result += self.minutes * 60
+            result += 60 * self.minutes
 
         return result
 
