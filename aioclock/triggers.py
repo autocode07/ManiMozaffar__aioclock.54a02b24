@@ -425,6 +425,20 @@ class At(LoopController[Literal[Triggers.AT]]):
     ] = "every day"
     tz: str
 
+    async def get_waiting_time_till_next_trigger(self, now: Union[datetime, None] = None):
+        if now is None:
+            now = datetime.now(tz=zoneinfo.ZoneInfo(self.tz))
+
+        sleep_for = self._get_next_ts(now)
+        return sleep_for
+
+    def _get_next_ts(self, now: datetime) -> float:
+        target_time = deepcopy(now).replace(
+            hour=self.hour, minute=self.minute, second=self.second, microsecond=0
+        )
+        target_time = self._shift_to_declared_weekday(target_time, now)
+        return (target_time - now).total_seconds()
+
     @model_validator(mode="after")
     def validate_time_units(self):
         if self.second is None and self.minute is None and self.hour is None:
@@ -438,6 +452,10 @@ class At(LoopController[Literal[Triggers.AT]]):
 
         return self
 
+    async def trigger_next(self) -> None:
+        self._increment_loop_counter()
+        await asyncio.sleep(await self.get_waiting_time_till_next_trigger())
+
     def _shift_to_declared_weekday(self, target_time: datetime, tz_aware_now: datetime):
         if self.at == "every day":
             if tz_aware_now > target_time:  # if the time is already passed, then shift to next day
@@ -450,24 +468,6 @@ class At(LoopController[Literal[Triggers.AT]]):
 
         days_ahead = abs(target_weekday - tz_aware_now.weekday())
         return target_time + timedelta(days_ahead)
-
-    def _get_next_ts(self, now: datetime) -> float:
-        target_time = deepcopy(now).replace(
-            hour=self.hour, minute=self.minute, second=self.second, microsecond=0
-        )
-        target_time = self._shift_to_declared_weekday(target_time, now)
-        return (target_time - now).total_seconds()
-
-    async def get_waiting_time_till_next_trigger(self, now: Union[datetime, None] = None):
-        if now is None:
-            now = datetime.now(tz=zoneinfo.ZoneInfo(self.tz))
-
-        sleep_for = self._get_next_ts(now)
-        return sleep_for
-
-    async def trigger_next(self) -> None:
-        self._increment_loop_counter()
-        await asyncio.sleep(await self.get_waiting_time_till_next_trigger())
 
 
 class Cron(LoopController[Literal[Triggers.CRON]]):
