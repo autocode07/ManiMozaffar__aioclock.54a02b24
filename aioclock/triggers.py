@@ -191,8 +191,13 @@ class LoopController(BaseTrigger, ABC, Generic[TriggerTypeT]):
 
     @model_validator(mode="after")
     def validate_loop_controll(self):
-        if "_current_loop_count" in self.model_fields_set:
-            raise ValueError("_current_loop_count is a private attribute, should not be provided.")
+        """TODO: Implement this function"""
+        if self._current_loop_count < 0:
+            raise ValueError("Current loop count cannot be negative")
+    
+        if self.max_loop_count is not None and self._current_loop_count > self.max_loop_count:
+            raise ValueError("Current loop count cannot exceed maximum loop count")
+    
         return self
 
     def _increment_loop_counter(self) -> None:
