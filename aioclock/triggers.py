@@ -290,7 +290,7 @@ class OnShutDown(LoopController[Literal[Triggers.ON_SHUT_DOWN]]):
         return None
 
 
-class Every(LoopController[Literal[Triggers.EVERY]]):
+class Every():
     """A trigger that is triggered every x time units.
 
     Example:
