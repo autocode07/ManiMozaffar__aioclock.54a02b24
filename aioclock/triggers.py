@@ -576,7 +576,6 @@ class OrTrigger(LoopController[Literal[Triggers.OR]]):
     max_loop_count: Union[PositiveInt, None] = None
 
     def should_trigger(self) -> bool:
-        all_triggers = {trigger.should_trigger() for trigger in self.triggers}
         if all_triggers == {False}:
             return False  # if all inner triggers should not trigger, then this shouldn't too.
         return super().should_trigger()
