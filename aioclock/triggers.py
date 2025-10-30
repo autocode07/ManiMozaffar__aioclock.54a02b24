@@ -358,13 +358,6 @@ class Every(LoopController[Literal[Triggers.EVERY]]):
 
         return result
 
-    async def trigger_next(self) -> None:
-        self._increment_loop_counter()
-        if self._current_loop_count == 1 and self.first_run_strategy == "immediate":
-            return None
-        await asyncio.sleep(self.to_seconds)
-        return None
-
     async def get_waiting_time_till_next_trigger(self):
         # not incremented yet, so the counter is 0
         if self._current_loop_count == 0 and self.first_run_strategy == "immediate":
